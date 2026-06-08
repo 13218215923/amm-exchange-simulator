@@ -1,0 +1,88 @@
+initial_reserve_x: 1000.0
+initial_reserve_y: 1000.0
+fee_rate: 0.003
+initial_lp_owner: protocol
+log_path: data/output/logs/simulation.csv
+summary_path: data/output/results/summary.json
+plot_dir: data/output/results
+users:
+  alice:
+    balance_x: 500.0
+    balance_y: 500.0
+    lp_shares: 0.0
+  bob:
+    balance_x: 300.0
+    balance_y: 300.0
+    lp_shares: 0.0
+  arbitrageur:
+    balance_x: 1000.0
+    balance_y: 1000.0
+    lp_shares: 0.0
+events:
+  # ── Alice 做市前先小额测试 swap，看池子深度 ──
+  - timestamp: 1
+    event_type: swap
+    user_id: alice
+    direction: x_to_y
+    amount_in: 10.0
+
+  # ── Bob 添加流动性，获得 LP 份额 ──
+  - timestamp: 2
+    event_type: add_liquidity
+    user_id: bob
+    amount_x: 20.0
+    amount_y: 20.0
+
+  # ── Alice 中等规模买入 Y（推动价格上升） ──
+  - timestamp: 3
+    event_type: swap
+    user_id: alice
+    direction: x_to_y
+    amount_in: 50.0
+
+  # ── Bob 反向卖出 Y 换 X，平抑价格 ──
+  - timestamp: 5
+    event_type: swap
+    user_id: bob
+    direction: y_to_x
+    amount_in: 20.0
+
+  # ── Bob 继续反向交易，价格进一步回调 ──
+  - timestamp: 8
+    event_type: swap
+    user_id: bob
+    direction: y_to_x
+    amount_in: 80.0
+
+  # ── Alice 大额买入 Y，产生显著滑点 ──
+  - timestamp: 10
+    event_type: swap
+    user_id: alice
+    direction: x_to_y
+    amount_in: 100.0
+
+  # ── 套利者检测到价格偏离（市场价格为 1.0），执行套利修复价格 ──
+  - timestamp: 11
+    event_type: arbitrage
+    user_id: arbitrageur
+    market_price: 1.0
+
+  # ── Bob 取出部分 LP 份额 ──
+  - timestamp: 15
+    event_type: remove_liquidity
+    user_id: bob
+    lp_share: 5.0
+
+  # ── Alice 用小额反方向交易测试新价格 ──
+  - timestamp: 20
+    event_type: swap
+    user_id: alice
+    direction: y_to_x
+    amount_in: 30.0
+
+  # ── Bob 小额跟进买入 X，市场继续变化 ──
+  - timestamp: 30
+    event_type: swap
+    user_id: bob
+    direction: x_to_y
+    amount_in: 10.0
